@@ -588,9 +588,9 @@ nav{
 }
 .catering-intro{
   display:grid;
-  grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);
+  grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);
   gap:24px;
-  align-items:stretch;
+  align-items:start;
   margin-bottom:28px;
 }
 .catering-panel{
@@ -753,10 +753,16 @@ nav{
 }
 
 /* ── CATERING REQUEST FORM ── */
-.catering-request{margin-top:24px}
+.catering-request,.catering-menu-layout{scroll-margin-top:84px}
+.catering-request .catering-request-notice{color:var(--text);font-size:1.05rem}
+.catering-menu-jump{display:block;margin-bottom:12px;color:var(--text)}
+.catering-form-link{
+  background:none;border:0;padding:0;cursor:pointer;text-align:left;
+  font:inherit;font-weight:700;color:inherit;text-decoration:underline;
+}
 .catering-request-notice{
   border-left:4px solid var(--accent);background:var(--tag-bg);
-  color:var(--text);padding:14px 18px;margin-bottom:24px;
+  color:var(--text);padding:14px 18px;margin:20px 0 24px;
   border-radius:8px;font-size:1.05rem;line-height:1.6;
 }
 .catering-request-notice + .catering-request-notice{margin-top:-12px}
@@ -1444,12 +1450,39 @@ footer{
 
   <div class="catering-page-wrap">
     <div class="catering-intro">
-      <div class="catering-panel">
+      <div class="catering-panel catering-request">
         <h3>Catering by Maki</h3>
-        <p>Choose from our sushi platters and appetizer trays for office lunches, celebrations, family parties, and larger group orders.</p>
-        <div class="catering-note" style="margin-top:18px">
-          Email is preferred for catering. Please send your event date, pickup time, and order details to <strong><a href="mailto:MakiPeabody@gmail.com">MakiPeabody@gmail.com</a></strong> rather than calling when discussing catering.
-        </div>
+        <p>Choose from our sushi platters and appetizer trays for office lunches, celebrations, family parties, and larger group orders. Fill out the form to request your order.</p>
+        <p class="catering-request-notice"><strong>Please note:</strong> Catering orders must be placed at least 3 days (72 hours) in advance and paid in full up front. <strong>Payment is due upon receipt of invoice.</strong></p>
+        <p class="catering-request-notice"><strong>Food allergy?</strong> List it below and call <a href="tel:9788545426">(978) 854-5426</a> before ordering.</p>
+        <form id="catering-form" onsubmit="submitCatering(event)">
+          <div class="catering-fields">
+            <label><span class="field-label">Name</span><input type="text" name="name" autocomplete="name" maxlength="100" required></label>
+            <label><span class="field-label">Phone number</span><input type="tel" name="phone" autocomplete="tel" maxlength="30" required></label>
+            <label class="field-wide"><span class="field-label">Email</span><input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+          </div>
+          <fieldset>
+            <legend class="field-label">What would you like? Choose one or more.</legend>
+              <button type="button" class="catering-form-link catering-menu-jump" onclick="document.querySelector('.catering-menu-layout').scrollIntoView()">See what's in each tray</button>
+            <div class="catering-options">
+              <label class="catering-option"><input type="checkbox" name="option" value="Tray A ($114.95)"><span>Tray A</span><span class="option-price">$114.95</span></label>
+              <label class="catering-option"><input type="checkbox" name="option" value="Tray B ($140.95)"><span>Tray B</span><span class="option-price">$140.95</span></label>
+              <label class="catering-option"><input type="checkbox" name="option" value="Tray C ($295.95)"><span>Tray C</span><span class="option-price">$295.95</span></label>
+              <label class="catering-option"><input type="checkbox" name="option" value="Vegetarian Tray ($94.95)"><span>Vegetarian Tray</span><span class="option-price">$94.95</span></label>
+              <label class="catering-option"><input type="checkbox" name="option" value="Dumpling Tray ($79.95)"><span>Dumpling Tray</span><span class="option-price">$79.95</span></label>
+              <label class="catering-option"><input type="checkbox" name="option" value="Edamame Half Tray ($45.95)"><span>Edamame Half Tray</span><span class="option-price">$45.95</span></label>
+            </div>
+          </fieldset>
+          <div class="catering-fields">
+            <label><span class="field-label">Pickup date</span><input type="date" name="date" id="catering-date" required></label>
+            <label><span class="field-label">Pickup time</span><input type="time" name="time" required></label>
+          </div>
+          <p class="catering-fineprint">Pickup hours: Sun–Tue 5–10 PM · Wed–Thu 12–10 PM · Fri–Sat 12–10:30 PM</p>
+          <label class="catering-custom"><span class="field-label">Custom request / allergies</span><textarea name="custom" maxlength="2000" placeholder="Changes, quantities, dumpling choice, or food allergies."></textarea></label>
+          <p class="catering-fineprint">Please don't include payment information. We use your information only to respond to your catering request. It's sent to us through Web3Forms.</p>
+          <button type="submit" class="catering-submit">Send Request</button>
+          <p class="catering-status" id="catering-status" role="status"></p>
+        </form>
         <div class="catering-cta-strip">
           <div class="catering-cta-copy">
             <strong style="color:var(--text);font-weight:700">Delivery available through Uber Eats, DoorDash, and Grubhub.</strong>
@@ -1458,7 +1491,11 @@ footer{
       </div>
       <div class="catering-panel catering-contact">
         <div>
-          <span style="display:block;font-family:'Josefin Sans',sans-serif;font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text3);margin-bottom:6px">Preferred Contact</span>
+          <span style="display:block;font-family:'Josefin Sans',sans-serif;font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text3);margin-bottom:6px">Preferred Way to Order</span>
+          <p style="color:var(--text);font-weight:700">Use the form on this page.</p>
+        </div>
+        <div>
+          <span style="display:block;font-family:'Josefin Sans',sans-serif;font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text3);margin-bottom:6px">Questions</span>
           <a href="mailto:MakiPeabody@gmail.com" style="font-family:'Shippori Mincho',serif;font-size:1.2rem">MakiPeabody@gmail.com</a>
         </div>
         <div>
@@ -1470,7 +1507,7 @@ footer{
           <p>Orders must be placed at least <strong style="color:var(--text)">72 hours in advance</strong> and <strong style="color:var(--text)">paid in full up front</strong>.</p>
         </div>
         <div>
-          <p>For catering orders, please email <a href="mailto:MakiPeabody@gmail.com" style="color:var(--gold2);font-weight:700;text-decoration:none">MakiPeabody@gmail.com</a> with your event date, pickup time, guest count, and the trays you want. If needed, you can also call during business hours.</p>
+          <p>If you have a question, you can email us or call during business hours.</p>
         </div>
         <div class="catering-actions">
           <a class="primary" href="mailto:MakiPeabody@gmail.com?subject=Catering%20Inquiry">Email Catering</a>
@@ -1541,41 +1578,6 @@ footer{
         </div>
       </div>
 
-    </div>
-
-    <div class="catering-section-card catering-request">
-      <div class="catering-section-head">
-        <h3>Request Catering</h3>
-      </div>
-      <p class="catering-request-notice"><strong>Please note:</strong> Catering orders must be placed at least 3 days (72 hours) in advance and paid in full up front. <strong>Payment is due upon receipt of invoice.</strong></p>
-      <p class="catering-request-notice"><strong>Food allergy?</strong> List it below and call <a href="tel:9788545426">(978) 854-5426</a> before ordering.</p>
-      <form id="catering-form" onsubmit="submitCatering(event)">
-        <div class="catering-fields">
-          <label><span class="field-label">Name</span><input type="text" name="name" autocomplete="name" maxlength="100" required></label>
-          <label><span class="field-label">Phone number</span><input type="tel" name="phone" autocomplete="tel" maxlength="30" required></label>
-          <label class="field-wide"><span class="field-label">Email</span><input type="email" name="email" autocomplete="email" maxlength="200" required></label>
-        </div>
-        <fieldset>
-          <legend class="field-label">What would you like? Choose one or more.</legend>
-          <div class="catering-options">
-            <label class="catering-option"><input type="checkbox" name="option" value="Tray A ($114.95)"><span>Tray A</span><span class="option-price">$114.95</span></label>
-            <label class="catering-option"><input type="checkbox" name="option" value="Tray B ($140.95)"><span>Tray B</span><span class="option-price">$140.95</span></label>
-            <label class="catering-option"><input type="checkbox" name="option" value="Tray C ($295.95)"><span>Tray C</span><span class="option-price">$295.95</span></label>
-            <label class="catering-option"><input type="checkbox" name="option" value="Vegetarian Tray ($94.95)"><span>Vegetarian Tray</span><span class="option-price">$94.95</span></label>
-            <label class="catering-option"><input type="checkbox" name="option" value="Dumpling Tray ($79.95)"><span>Dumpling Tray</span><span class="option-price">$79.95</span></label>
-            <label class="catering-option"><input type="checkbox" name="option" value="Edamame Half Tray ($45.95)"><span>Edamame Half Tray</span><span class="option-price">$45.95</span></label>
-          </div>
-        </fieldset>
-        <div class="catering-fields">
-          <label><span class="field-label">Pickup date</span><input type="date" name="date" id="catering-date" required></label>
-          <label><span class="field-label">Pickup time</span><input type="time" name="time" required></label>
-        </div>
-        <p class="catering-fineprint">Pickup hours: Sun–Tue 5–10 PM · Wed–Thu 12–10 PM · Fri–Sat 12–10:30 PM</p>
-        <label class="catering-custom"><span class="field-label">Custom request / allergies</span><textarea name="custom" maxlength="2000" placeholder="Changes, quantities, dumpling choice, or food allergies."></textarea></label>
-        <p class="catering-fineprint">Please don't include payment information. We use your information only to respond to your catering request. It's sent to us through Web3Forms.</p>
-        <button type="submit" class="catering-submit">Send Request</button>
-        <p class="catering-status" id="catering-status" role="status"></p>
-      </form>
     </div>
   </div>
 </div>
@@ -1726,7 +1728,7 @@ footer{
       <h3>Catering by Maki</h3>
       <p>We offer catering for events and gatherings. Choose from our catering menu or customize to suit your needs.</p>
       <div class="catering-note">
-        Orders must be placed at least <strong>72 hours in advance</strong> and paid in full up front. Contact us with your pick-up date and time.
+        Orders must be placed at least <strong>72 hours in advance</strong> and paid in full up front. Use our <button type="button" class="catering-form-link" onclick="showCateringForm()">catering form</button> to choose your trays, pickup date, and pickup time.
       </div>
       <div style="margin-top:18px;display:flex;gap:14px;flex-wrap:wrap">
         <a href="tel:9788545426" style="display:inline-flex;align-items:center;gap:8px;background:var(--surface2);color:var(--text);padding:12px 22px;border-radius:6px;font-family:'Josefin Sans',sans-serif;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;text-decoration:none;border:1px solid var(--border)">
@@ -2436,6 +2438,11 @@ function cateringPickupError(pickup) {
   return '';
 }
 
+function showCateringForm() {
+  showPage('catering');
+  document.querySelector('.catering-request').scrollIntoView();
+}
+
 async function submitCatering(e) {
   e.preventDefault();
   const form = e.target;
@@ -2540,13 +2547,29 @@ function addMsg(text, who) {
   msgs.scrollTop = msgs.scrollHeight;
 }
 
+const CATERING_REPLY = "Yes, we offer several catering options from our catering menu. Catering orders must be placed at least 72 hours in advance and paid in full up front. To order, fill out our catering form:";
+
+function addBotReply(q) {
+  const reply = /cater/.test(q) ? CATERING_REPLY : getBotReply(q);
+  addMsg(reply, 'bot');
+  if (reply !== CATERING_REPLY) return;
+  const link = document.createElement('button');
+  link.type = 'button';
+  link.className = 'catering-form-link';
+  link.textContent = 'Fill out the catering form →';
+  link.onclick = () => { toggleChat(); showCateringForm(); };
+  const msgs = document.getElementById('chat-msgs');
+  msgs.lastElementChild.append(document.createElement('br'), link);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
 function sendChat() {
   const input = document.getElementById('chat-input');
   const text = input.value.trim();
   if (!text) return;
   addMsg(text, 'user');
   input.value = '';
-  setTimeout(() => addMsg(getBotReply(text.toLowerCase()), 'bot'), 350);
+  setTimeout(() => addBotReply(text.toLowerCase()), 350);
 }
 
 function getBotReply(q) {
@@ -2561,7 +2584,7 @@ function getBotReply(q) {
   if (/phone|call|number|contact/.test(q))
     return "You can reach us at (978) 854-5426. We are happy to answer questions about the menu, catering, and more!";
   if (/cater|party|event|birthday|corporate|private/.test(q))
-    return "Yes, we offer several catering options from our catering menu. Catering orders must be placed at least 72 hours in advance and paid in full up front.";
+    return CATERING_REPLY;
   if (/delivery|deliver|order online|pickup|take.?out/.test(q))
     return "Yes, we deliver through third-party services including Toast/Uber, Uber Eats, DoorDash, and Grubhub. Pickup is also available.";
   if (/reservation|reserv|book|table/.test(q))
