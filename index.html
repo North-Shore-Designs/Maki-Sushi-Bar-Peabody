@@ -816,7 +816,9 @@ nav{
 }
 .catering-submit:disabled{opacity:.6;cursor:wait}
 .catering-status{margin-top:14px;color:var(--text);font-size:1.05rem;line-height:1.6}
+.catering-request .catering-status{color:var(--text);font-weight:700}
 .catering-status:empty{display:none}
+.catering-request input[aria-invalid]{border:2px solid var(--accent2)}
 @media(max-width:600px){
   .catering-fields,.catering-options{grid-template-columns:minmax(0,1fr)}
   .catering-submit{width:100%}
@@ -1469,11 +1471,11 @@ footer{
         <button type="button" class="catering-submit" id="catering-toggle" aria-expanded="false" aria-controls="catering-form-wrap" onclick="toggleCateringForm()">Fill Out the Form</button>
         <div id="catering-form-wrap" hidden>
         <p class="catering-request-notice"><strong>Please note:</strong> Catering orders must be placed at least 3 days (72 hours) in advance and paid in full up front. <strong>Payment is due upon receipt of invoice.</strong></p>
-        <form id="catering-form" onsubmit="submitCatering(event)">
+        <form id="catering-form" onsubmit="submitCatering(event)" novalidate>
           <div class="catering-fields">
-            <label><span class="field-label">Name</span><input type="text" name="name" autocomplete="name" maxlength="100" required></label>
-            <label><span class="field-label">Phone number</span><input type="tel" name="phone" autocomplete="tel" maxlength="30" required></label>
-            <label class="field-wide"><span class="field-label">Email</span><input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+            <label class="field-wide"><span class="field-label">Full name</span><input type="text" name="name" autocomplete="name" maxlength="100" placeholder="First and last name" required></label>
+            <label class="field-wide"><span class="field-label">Phone number</span><input type="tel" name="phone" autocomplete="tel" maxlength="30" placeholder="Phone number with area code" required></label>
+            <label class="field-wide"><span class="field-label">Email</span><input type="email" name="email" autocomplete="email" maxlength="200" placeholder="Email address" required></label>
           </div>
           <fieldset>
             <legend class="field-label">What would you like? Choose one or more.</legend>
@@ -1493,7 +1495,7 @@ footer{
           </div>
           <p class="catering-fineprint">Pickup hours: Sun–Tue 5–10 PM · Wed–Thu 12–10 PM · Fri–Sat 12–10:30 PM</p>
           <label class="catering-custom"><span class="field-label">Custom request / allergies</span><textarea name="custom" maxlength="2000" placeholder="Changes, quantities, dumpling choice, or food allergies."></textarea></label>
-          <p class="catering-fineprint">Please don't include payment information. We use your information only to respond to your catering request. It's sent to us through Web3Forms.</p>
+          <p class="catering-fineprint">Please don't include payment information. We use your information only to respond to your catering request.</p>
           <button type="submit" class="catering-submit">Send Request</button>
           <p class="catering-status" id="catering-status" role="status"></p>
         </form>
@@ -1735,12 +1737,6 @@ footer{
       <p>We offer catering for events and gatherings. Choose from our catering menu or customize to suit your needs.</p>
       <div class="catering-note">
         Orders must be placed at least <strong>72 hours in advance</strong> and paid in full up front. Use our <button type="button" class="catering-form-link" onclick="showCateringForm()">catering form</button> to choose your trays, pickup date, and pickup time.
-      </div>
-      <div style="margin-top:18px;display:flex;gap:14px;flex-wrap:wrap">
-        <a href="tel:9788545426" style="display:inline-flex;align-items:center;gap:8px;background:var(--surface2);color:var(--text);padding:12px 22px;border-radius:6px;font-family:'Josefin Sans',sans-serif;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;text-decoration:none;border:1px solid var(--border)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.06 1.18 2 2 0 012.03 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
-          Call to Order
-        </a>
       </div>
     </div>
 
@@ -2457,6 +2453,22 @@ function showCateringForm() {
   document.querySelector('.catering-request').scrollIntoView();
 }
 
+// Some browsers block the JSON request's CORS preflight; a form post needs none, so retry that way.
+async function postCatering(payload) {
+  const url = 'https://api.web3forms.com/submit';
+  try {
+    return await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch (_) {
+    const body = new FormData();
+    Object.entries(payload).forEach(([key, value]) => body.append(key, value));
+    return fetch(url, { method: 'POST', headers: { Accept: 'application/json' }, body });
+  }
+}
+
 async function submitCatering(e) {
   e.preventDefault();
   const form = e.target;
@@ -2468,18 +2480,23 @@ async function submitCatering(e) {
   const email = data.get('email').trim();
   const options = data.getAll('option');
 
-  if (!name || phone.replace(/\D/g, '').length < 10) {
-    status.textContent = 'Please enter your name and a phone number with area code.';
-    return;
-  }
-  if (!options.length) {
-    status.textContent = 'Please choose at least one tray.';
-    return;
-  }
   const pickup = new Date(`${data.get('date')}T${data.get('time')}`);
   const pickupError = cateringPickupError(pickup);
-  if (pickupError) {
-    status.textContent = pickupError;
+  const emailOk = email && form.elements.email.checkValidity();
+  const problems = [
+    [!name, 'name', 'Enter your name.'],
+    [phone.replace(/\D/g, '').length < 10, 'phone', 'Enter a phone number with area code.'],
+    [!emailOk, 'email', 'Enter a valid email address.'],
+    [!options.length, null, 'Choose at least one tray.'],
+    [!data.get('date'), 'date', 'Choose a pickup date.'],
+    [!data.get('time'), 'time', 'Choose a pickup time, including AM or PM.'],
+    [data.get('date') && data.get('time') && pickupError, 'date', pickupError]
+  ].filter(([failed]) => failed);
+  form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
+  problems.forEach(([, field]) => field && form.elements[field].setAttribute('aria-invalid', 'true'));
+  if (problems.length) {
+    status.textContent = 'Not sent yet. ' + problems.map(([, , message]) => message).join(' ');
+    status.scrollIntoView({ block: 'center' });
     return;
   }
 
@@ -2487,22 +2504,18 @@ async function submitCatering(e) {
   status.textContent = 'Sending…';
   try {
     if (!CATERING_FORM_KEY) throw new Error('Catering form key is not set');
-    const response = await fetch('https://api.web3forms.com/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        access_key: CATERING_FORM_KEY,
-        subject: `Catering request from ${name}`,
-        from_name: 'Maki Sushi Bar website',
-        Name: name,
-        Phone: phone,
-        Email: email,
-        replyto: email,
-        Order: options.join(', '),
-        'Pickup date': pickup.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
-        'Pickup time': pickup.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
-        'Custom request / allergies': data.get('custom').trim() || 'None'
-      })
+    const response = await postCatering({
+      access_key: CATERING_FORM_KEY,
+      subject: `Catering request from ${name}`,
+      from_name: 'Maki Sushi Bar website',
+      Name: name,
+      Phone: phone,
+      Email: email,
+      replyto: email,
+      Order: options.join(', '),
+      'Pickup date': pickup.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
+      'Pickup time': pickup.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+      'Custom request / allergies': data.get('custom').trim() || 'None'
     });
     const result = await response.json();
     if (!response.ok || result.success !== true) throw new Error('Catering request was not accepted');
