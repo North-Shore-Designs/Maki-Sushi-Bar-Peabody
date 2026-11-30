@@ -367,6 +367,64 @@ nav{
   padding:3px 9px;border-radius:12px;
 }
 .menu-panel{display:none}
+
+/* ── LUNCH SPECIALS ── */
+.lunch-promo{
+  grid-column:1/-1;width:100%;text-align:center;cursor:pointer;font-family:inherit;
+  background:var(--card-bg);border:1px solid var(--accent);
+  border-radius:var(--radius);padding:30px 24px;
+  backdrop-filter:blur(10px);transition:transform .2s,box-shadow .2s;
+}
+.lunch-promo:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.lunch-promo-title,.lunch-intro h3{
+  display:block;font-family:'Shippori Mincho',serif;font-weight:700;
+  font-size:1.6rem;color:var(--text);margin-bottom:10px;
+}
+.lunch-when{
+  display:inline-block;background:var(--accent);color:#fff;
+  font-family:'Josefin Sans',sans-serif;font-size:.8rem;font-weight:600;
+  letter-spacing:.1em;line-height:1.5;padding:7px 18px;border-radius:30px;
+}
+.lunch-promo-desc{
+  display:block;margin-top:14px;color:var(--text2);
+  font-family:inherit;font-size:1rem;line-height:1.6;
+}
+.lunch-intro{text-align:center;padding:0 5%;margin-bottom:28px}
+.lunch-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;
+  align-items:start;max-width:1100px;margin:0 auto;padding:0 5%;
+}
+.lunch-card{
+  background:var(--card-bg);border:1px solid var(--border);
+  border-radius:var(--radius);padding:28px;backdrop-filter:blur(10px);
+}
+.lunch-card h4{
+  font-family:'Shippori Mincho',serif;font-size:1.35rem;color:var(--text);
+  text-align:center;margin-bottom:8px;
+}
+.lunch-card .lunch-price{color:var(--gold);white-space:nowrap}
+.lunch-note{
+  color:var(--text2);font-size:.95rem;line-height:1.6;
+  text-align:center;margin-bottom:20px;
+}
+.lunch-note strong{color:var(--text)}
+.lunch-list{list-style:none;margin:0;padding:0}
+.lunch-list li{
+  padding:9px 0;border-top:1px solid var(--border);
+  color:var(--text);font-size:1rem;line-height:1.4;overflow-wrap:anywhere;
+}
+.lunch-bento li{display:flex;justify-content:space-between;gap:14px}
+.lunch-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.lunch-columns h5{
+  font-family:'Josefin Sans',sans-serif;font-size:.8rem;letter-spacing:.12em;
+  text-align:center;color:var(--gold);margin-bottom:10px;
+}
+.lunch-columns li{text-align:center}
+@media(max-width:760px){
+  .lunch-grid{grid-template-columns:minmax(0,1fr);padding:0 4%}
+  .lunch-card{padding:24px 18px}
+  .lunch-columns{gap:12px}
+}
 .menu-panel.active{display:block}
 
 /* ── MODAL ── */
@@ -1222,6 +1280,11 @@ footer{
     <div class="section-divider"></div>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px;padding:0 5% 80px;max-width:1200px;margin:0 auto">
+    <button type="button" class="lunch-promo" onclick="showLunch()">
+      <span class="lunch-promo-title">Lunch Specials</span>
+      <span class="lunch-when">Wednesday–Saturday · 12–4 PM</span>
+      <span class="lunch-promo-desc">Bento Boxes from $16.95 and a 2 Roll Combo for $16.95, served with miso soup. View the lunch menu →</span>
+    </button>
     <div onclick="showPage('menu')" style="background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:32px;cursor:pointer;transition:transform .2s,border-color .2s;backdrop-filter:blur(10px)" onmouseover="this.style.transform='translateY(-4px)';this.style.borderColor='var(--accent)'" onmouseout="this.style.transform='';this.style.borderColor='var(--border)'">
       <div class="feat-icon"></div>
       <h3 style="font-family:'Shippori Mincho',serif;font-size:1.25rem;color:var(--text);margin-bottom:8px">Maki's Special Rolls</h3>
@@ -1254,6 +1317,7 @@ footer{
   </div>
 
   <div class="menu-tabs">
+    <button class="tab-btn" onclick="switchTab('lunch')">Lunch Specials</button>
     <button class="tab-btn active" onclick="switchTab('rolls')">Maki's Special Rolls</button>
     <button class="tab-btn" onclick="switchTab('nigiri')">Nigiri & Sashimi</button>
     <button class="tab-btn" onclick="switchTab('appetizers')">Appetizers</button>
@@ -1262,6 +1326,65 @@ footer{
     <button class="tab-btn" onclick="switchTab('drinks')">Drinks & Dessert</button>
   </div>
 
+  <!-- LUNCH -->
+  <div class="menu-panel" id="tab-lunch">
+    <div class="lunch-intro">
+      <h3>Lunch Specials</h3>
+      <span class="lunch-when">Wednesday–Saturday only · 12–4 PM</span>
+    </div>
+    <div class="lunch-grid">
+      <div class="lunch-card">
+        <h4>Bento Boxes</h4>
+        <p class="lunch-note">All bento boxes served with white rice, 4 pcs. California roll, miso soup, and salad with house made ginger dressing.</p>
+        <ul class="lunch-list lunch-bento">
+          <li><span>Beef Teriyaki Bento</span><span class="lunch-price">$18.95</span></li>
+          <li><span>Chicken Teriyaki Bento</span><span class="lunch-price">$16.95</span></li>
+          <li><span>Chicken Katsu Bento</span><span class="lunch-price">$16.95</span></li>
+          <li><span>Chicken Katsu Curry Bento</span><span class="lunch-price">$20.95</span></li>
+        </ul>
+      </div>
+      <div class="lunch-card">
+        <h4>2 Roll Combo <span class="lunch-price">$16.95</span></h4>
+        <p class="lunch-note">Served with miso soup. <strong>Choose one roll from each column.</strong></p>
+        <div class="lunch-columns">
+          <div>
+            <h5>Column A</h5>
+            <ul class="lunch-list">
+              <li>Asparagus Roll</li>
+              <li>Avocado Roll</li>
+              <li>California Roll</li>
+              <li>Chicken Teriyaki Roll</li>
+              <li>Crunchy Crab Roll</li>
+              <li>Cucumber Roll</li>
+              <li>Salmon Roll</li>
+              <li>Sweet Potato Roll</li>
+              <li>Tuna Roll</li>
+              <li>Yellowtail Roll</li>
+            </ul>
+          </div>
+          <div>
+            <h5>Column B</h5>
+            <ul class="lunch-list">
+              <li>Beef Teriyaki Roll</li>
+              <li>Boston Roll</li>
+              <li>Eel Roll</li>
+              <li>Mexican Roll</li>
+              <li>Philly Roll</li>
+              <li>Salmon Tempura Roll</li>
+              <li>Shrimp Tempura Roll</li>
+              <li>Spicy Salmon Roll</li>
+              <li>Spicy Tuna Roll</li>
+              <li>Spicy Yellowtail Roll</li>
+              <li>Vegetable Tempura Roll</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p style="max-width:1100px;margin:28px auto 0;padding:0 5%;color:var(--text3);font-size:.82rem;line-height:1.7;text-align:center">
+      ***Consuming raw or undercooked food may increase your risk of food borne illness. Before placing your order, please inform your server if a person in your party has a food allergy. A gratuity of 20% will be added to parties of six or larger. Menu and prices are subject to change without notice***
+    </p>
+  </div>
   <!-- ROLLS -->
   <div class="menu-panel active" id="tab-rolls">
     <div class="menu-grid" id="grid-rolls"></div>
@@ -2255,7 +2378,7 @@ function switchTab(tab) {
   document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-' + tab).classList.add('active');
-  event.target.classList.add('active');
+  document.querySelector(`.tab-btn[onclick="switchTab('${tab}')"]`).classList.add('active');
   try { localStorage.setItem('makiActiveMenuTab', tab); } catch (_) {}
 }
 
@@ -2271,6 +2394,11 @@ function showPage(page) {
     history.replaceState(null, '', '#' + page);
   }
   window.scrollTo(0,0);
+}
+
+function showLunch() {
+  showPage('menu');
+  switchTab('lunch');
 }
 
 // ═══ THEME ═══
@@ -2422,6 +2550,8 @@ function sendChat() {
 }
 
 function getBotReply(q) {
+  if (/lunch|bento|(2|two).?roll/.test(q) && !/cater/.test(q))
+    return "Our lunch specials are available Wednesday-Saturday, 12-4 PM. Bento Boxes are $16.95-$20.95, and the 2 Roll Combo is $16.95 with miso soup. See the Lunch Specials tab on our menu page!";
   if (/hours|open|close|when|time/.test(q))
     return "Our hours are Monday 5-10 PM, Tuesday 5-10 PM, Wednesday 12-10 PM, Thursday 12-10 PM, Friday 12-10:30 PM, Saturday 12-10:30 PM, and Sunday 5-10 PM.";
   if (/only location|another location|other location|multiple locations/.test(q))
