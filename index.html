@@ -694,6 +694,57 @@ nav{
   margin:0 auto;
 }
 
+/* ── CATERING REQUEST FORM ── */
+.catering-request{margin-top:24px}
+.catering-request-notice{
+  border-left:4px solid var(--accent);background:var(--tag-bg);
+  color:var(--text);padding:14px 18px;margin-bottom:24px;
+  border-radius:8px;font-size:1.05rem;line-height:1.6;
+}
+.catering-request-notice + .catering-request-notice{margin-top:-12px}
+.catering-request-notice a{color:inherit;font-weight:700;white-space:nowrap}
+.catering-fineprint{margin-top:14px;color:var(--text2);font-size:.95rem;line-height:1.6}
+.catering-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.catering-request label,.catering-request legend{color:var(--text);font-size:1rem}
+.catering-request .field-label{display:block;font-weight:700;margin-bottom:6px}
+.catering-request input[type="text"],.catering-request input[type="tel"],.catering-request input[type="email"],
+.catering-request input[type="date"],.catering-request input[type="time"],.catering-request textarea{
+  width:100%;padding:12px 14px;border-radius:8px;
+  border:1px solid var(--text3);background:var(--surface);color:var(--text);
+  font-family:inherit;font-size:1.05rem;
+}
+.catering-request input[type="date"],.catering-request input[type="time"]{-webkit-appearance:none;appearance:none;min-height:48px}
+.catering-request input::-webkit-date-and-time-value{text-align:left}
+[data-theme="dark"] .catering-request{color-scheme:dark}
+[data-theme="light"] .catering-request{color-scheme:light}
+.catering-request .field-wide{grid-column:1/-1}
+.catering-custom{display:block;margin-top:18px}
+.catering-request textarea{min-height:110px;resize:vertical;line-height:1.5}
+.catering-request ::placeholder{color:var(--text2);opacity:1}
+.catering-request :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.catering-request fieldset{border:0;padding:0;margin:22px 0;min-width:0}
+.catering-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.catering-option{
+  display:flex;align-items:center;gap:12px;cursor:pointer;
+  border:1px solid var(--border);border-radius:8px;padding:12px 14px;
+  background:var(--surface);
+}
+.catering-option input{width:20px;height:20px;flex:none;accent-color:var(--accent)}
+.catering-option span{flex:1;min-width:0;overflow-wrap:anywhere}
+.catering-option .option-price{flex:none;color:var(--gold)}
+.catering-submit{
+  margin-top:20px;border:0;border-radius:999px;padding:15px 30px;cursor:pointer;
+  background:var(--accent);color:#fff;font-family:'Josefin Sans',sans-serif;
+  font-size:.82rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+}
+.catering-submit:disabled{opacity:.6;cursor:wait}
+.catering-status{margin-top:14px;color:var(--text);font-size:1.05rem;line-height:1.6}
+.catering-status:empty{display:none}
+@media(max-width:600px){
+  .catering-fields,.catering-options{grid-template-columns:minmax(0,1fr)}
+  .catering-submit{width:100%}
+}
+
 /* ── CHATBOT ── */
 #chatbot-wrap{
   position:fixed;bottom:24px;right:24px;z-index:400;
@@ -1293,7 +1344,7 @@ footer{
         </div>
         <div>
           <span style="display:block;font-family:'Josefin Sans',sans-serif;font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text3);margin-bottom:6px">Lead Time</span>
-          <p>Orders must be placed at least <strong style="color:var(--text)">72 hours in advance</strong> with a <strong style="color:var(--text)">50% deposit</strong>.</p>
+          <p>Orders must be placed at least <strong style="color:var(--text)">72 hours in advance</strong> and <strong style="color:var(--text)">paid in full up front</strong>.</p>
         </div>
         <div>
           <p>For catering orders, please email <a href="mailto:MakiPeabody@gmail.com" style="color:var(--gold2);font-weight:700;text-decoration:none">MakiPeabody@gmail.com</a> with your event date, pickup time, guest count, and the trays you want. If needed, you can also call during business hours.</p>
@@ -1367,6 +1418,41 @@ footer{
         </div>
       </div>
 
+    </div>
+
+    <div class="catering-section-card catering-request">
+      <div class="catering-section-head">
+        <h3>Request Catering</h3>
+      </div>
+      <p class="catering-request-notice"><strong>Please note:</strong> Catering orders must be placed at least 3 days (72 hours) in advance and paid in full up front. <strong>Payment is due upon receipt of invoice.</strong></p>
+      <p class="catering-request-notice"><strong>Food allergy?</strong> List it below and call <a href="tel:9788545426">(978) 854-5426</a> before ordering.</p>
+      <form id="catering-form" onsubmit="submitCatering(event)">
+        <div class="catering-fields">
+          <label><span class="field-label">Name</span><input type="text" name="name" autocomplete="name" maxlength="100" required></label>
+          <label><span class="field-label">Phone number</span><input type="tel" name="phone" autocomplete="tel" maxlength="30" required></label>
+          <label class="field-wide"><span class="field-label">Email</span><input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+        </div>
+        <fieldset>
+          <legend class="field-label">What would you like? Choose one or more.</legend>
+          <div class="catering-options">
+            <label class="catering-option"><input type="checkbox" name="option" value="Tray A ($114.95)"><span>Tray A</span><span class="option-price">$114.95</span></label>
+            <label class="catering-option"><input type="checkbox" name="option" value="Tray B ($140.95)"><span>Tray B</span><span class="option-price">$140.95</span></label>
+            <label class="catering-option"><input type="checkbox" name="option" value="Tray C ($295.95)"><span>Tray C</span><span class="option-price">$295.95</span></label>
+            <label class="catering-option"><input type="checkbox" name="option" value="Vegetarian Tray ($94.95)"><span>Vegetarian Tray</span><span class="option-price">$94.95</span></label>
+            <label class="catering-option"><input type="checkbox" name="option" value="Dumpling Tray ($79.95)"><span>Dumpling Tray</span><span class="option-price">$79.95</span></label>
+            <label class="catering-option"><input type="checkbox" name="option" value="Edamame Half Tray ($45.95)"><span>Edamame Half Tray</span><span class="option-price">$45.95</span></label>
+          </div>
+        </fieldset>
+        <div class="catering-fields">
+          <label><span class="field-label">Pickup date</span><input type="date" name="date" id="catering-date" required></label>
+          <label><span class="field-label">Pickup time</span><input type="time" name="time" required></label>
+        </div>
+        <p class="catering-fineprint">Pickup hours: Sun–Tue 5–10 PM · Wed–Thu 12–10 PM · Fri–Sat 12–10:30 PM</p>
+        <label class="catering-custom"><span class="field-label">Custom request / allergies</span><textarea name="custom" maxlength="2000" placeholder="Changes, quantities, dumpling choice, or food allergies."></textarea></label>
+        <p class="catering-fineprint">Please don't include payment information. We use your information only to respond to your catering request. It's sent to us through Web3Forms.</p>
+        <button type="submit" class="catering-submit">Send Request</button>
+        <p class="catering-status" id="catering-status" role="status"></p>
+      </form>
     </div>
   </div>
 </div>
@@ -1517,7 +1603,7 @@ footer{
       <h3>Catering by Maki</h3>
       <p>We offer catering for events and gatherings. Choose from our catering menu or customize to suit your needs.</p>
       <div class="catering-note">
-        Orders must be placed at least <strong>72 hours in advance</strong> with a 50% deposit. Contact us with your pick-up date and time.
+        Orders must be placed at least <strong>72 hours in advance</strong> and paid in full up front. Contact us with your pick-up date and time.
       </div>
       <div style="margin-top:18px;display:flex;gap:14px;flex-wrap:wrap">
         <a href="tel:9788545426" style="display:inline-flex;align-items:center;gap:8px;background:var(--surface2);color:var(--text);padding:12px 22px;border-radius:6px;font-family:'Josefin Sans',sans-serif;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;text-decoration:none;border:1px solid var(--border)">
@@ -2195,6 +2281,91 @@ function toggleTheme() {
   document.getElementById('theme-btn').textContent = isDark ? '☀' : '☽';
 }
 
+// ═══ CATERING REQUEST FORM ═══
+// Web3Forms access key: public by design, tied to the inbox that receives requests.
+const CATERING_FORM_KEY = 'a28e4a9d-85c2-4883-9958-16c04e773356';
+
+// Pickup window per weekday (Sunday first), in minutes after midnight.
+const CATERING_HOURS = [
+  [1020, 1320], [1020, 1320], [1020, 1320], [720, 1320], [720, 1320], [720, 1350], [720, 1350]
+];
+const CATERING_NOTICE_HOURS = 72;
+
+function setCateringMinDate() {
+  const d = new Date(Date.now() + CATERING_NOTICE_HOURS * 3600000);
+  const pad = n => String(n).padStart(2, '0');
+  document.getElementById('catering-date').min = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function cateringPickupError(pickup) {
+  if (isNaN(pickup)) return 'Please enter a pickup date and time.';
+  if (pickup - Date.now() < CATERING_NOTICE_HOURS * 3600000)
+    return 'Pickup must be at least 3 days (72 hours) from now.';
+  const [open, close] = CATERING_HOURS[pickup.getDay()];
+  const minutes = pickup.getHours() * 60 + pickup.getMinutes();
+  if (minutes < open || minutes > close)
+    return 'Please choose a pickup time within our pickup hours for that day.';
+  return '';
+}
+
+async function submitCatering(e) {
+  e.preventDefault();
+  const form = e.target;
+  const status = document.getElementById('catering-status');
+  const button = form.querySelector('.catering-submit');
+  const data = new FormData(form);
+  const name = data.get('name').trim();
+  const phone = data.get('phone').trim();
+  const email = data.get('email').trim();
+  const options = data.getAll('option');
+
+  if (!name || phone.replace(/\D/g, '').length < 10) {
+    status.textContent = 'Please enter your name and a phone number with area code.';
+    return;
+  }
+  if (!options.length) {
+    status.textContent = 'Please choose at least one tray.';
+    return;
+  }
+  const pickup = new Date(`${data.get('date')}T${data.get('time')}`);
+  const pickupError = cateringPickupError(pickup);
+  if (pickupError) {
+    status.textContent = pickupError;
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = 'Sending…';
+  try {
+    if (!CATERING_FORM_KEY) throw new Error('Catering form key is not set');
+    const response = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        access_key: CATERING_FORM_KEY,
+        subject: `Catering request from ${name}`,
+        from_name: 'Maki Sushi Bar website',
+        Name: name,
+        Phone: phone,
+        Email: email,
+        replyto: email,
+        Order: options.join(', '),
+        'Pickup date': pickup.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
+        'Pickup time': pickup.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+        'Custom request / allergies': data.get('custom').trim() || 'None'
+      })
+    });
+    const result = await response.json();
+    if (!response.ok || result.success !== true) throw new Error('Catering request was not accepted');
+    form.reset();
+    status.textContent = 'Thank you! Your request was sent. Your order is not confirmed until you hear from us.';
+  } catch (_) {
+    status.textContent = 'Sorry, your request was not sent. Please call (978) 854-5426 or email MakiPeabody@gmail.com.';
+  } finally {
+    button.disabled = false;
+  }
+}
+
 // ═══ MOBILE MENU ═══
 function toggleMobile() {
   document.getElementById('mobile-menu').classList.toggle('open');
@@ -2260,7 +2431,7 @@ function getBotReply(q) {
   if (/phone|call|number|contact/.test(q))
     return "You can reach us at (978) 854-5426. We are happy to answer questions about the menu, catering, and more!";
   if (/cater|party|event|birthday|corporate|private/.test(q))
-    return "Yes, we offer several catering options from our catering menu. Catering requires 72 hours notice and a 50% deposit.";
+    return "Yes, we offer several catering options from our catering menu. Catering orders must be placed at least 72 hours in advance and paid in full up front.";
   if (/delivery|deliver|order online|pickup|take.?out/.test(q))
     return "Yes, we deliver through third-party services including Toast/Uber, Uber Eats, DoorDash, and Grubhub. Pickup is also available.";
   if (/reservation|reserv|book|table/.test(q))
@@ -2325,6 +2496,7 @@ function initMakiSlideshow() {
 buildMenus();
 highlightToday();
 initMakiSlideshow();
+setCateringMinDate();
 try {
   const savedPage = (window.location.hash || '').replace('#', '') || localStorage.getItem('makiActivePage') || 'home';
   if (document.getElementById('page-' + savedPage)) showPage(savedPage);
