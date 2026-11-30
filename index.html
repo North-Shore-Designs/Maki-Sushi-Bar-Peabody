@@ -755,6 +755,7 @@ nav{
 /* ── CATERING REQUEST FORM ── */
 .catering-request,.catering-menu-layout{scroll-margin-top:84px}
 .catering-request .catering-request-notice{color:var(--text);font-size:1.05rem}
+.catering-intro:has(#catering-form-wrap[hidden]){align-items:stretch}
 .catering-menu-jump{display:block;margin-bottom:12px;color:var(--text)}
 .catering-form-link{
   background:none;border:0;padding:0;cursor:pointer;text-align:left;
@@ -1453,6 +1454,8 @@ footer{
       <div class="catering-panel catering-request">
         <h3>Catering by Maki</h3>
         <p>Choose from our sushi platters and appetizer trays for office lunches, celebrations, family parties, and larger group orders. Fill out the form to request your order.</p>
+        <button type="button" class="catering-submit" id="catering-toggle" aria-expanded="false" aria-controls="catering-form-wrap" onclick="toggleCateringForm()">Fill Out the Form</button>
+        <div id="catering-form-wrap" hidden>
         <p class="catering-request-notice"><strong>Please note:</strong> Catering orders must be placed at least 3 days (72 hours) in advance and paid in full up front. <strong>Payment is due upon receipt of invoice.</strong></p>
         <p class="catering-request-notice"><strong>Food allergy?</strong> List it below and call <a href="tel:9788545426">(978) 854-5426</a> before ordering.</p>
         <form id="catering-form" onsubmit="submitCatering(event)">
@@ -1483,6 +1486,7 @@ footer{
           <button type="submit" class="catering-submit">Send Request</button>
           <p class="catering-status" id="catering-status" role="status"></p>
         </form>
+        </div>
         <div class="catering-cta-strip">
           <div class="catering-cta-copy">
             <strong style="color:var(--text);font-weight:700">Delivery available through Uber Eats, DoorDash, and Grubhub.</strong>
@@ -1492,7 +1496,7 @@ footer{
       <div class="catering-panel catering-contact">
         <div>
           <span style="display:block;font-family:'Josefin Sans',sans-serif;font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text3);margin-bottom:6px">Preferred Way to Order</span>
-          <p style="color:var(--text);font-weight:700">Use the form on this page.</p>
+          <button type="button" class="catering-form-link" style="color:var(--text)" onclick="showCateringForm()">Fill out the catering form</button>
         </div>
         <div>
           <span style="display:block;font-family:'Josefin Sans',sans-serif;font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text3);margin-bottom:6px">Questions</span>
@@ -2438,8 +2442,16 @@ function cateringPickupError(pickup) {
   return '';
 }
 
+function toggleCateringForm(open = document.getElementById('catering-form-wrap').hidden) {
+  const button = document.getElementById('catering-toggle');
+  document.getElementById('catering-form-wrap').hidden = !open;
+  button.setAttribute('aria-expanded', open);
+  button.textContent = open ? 'Close the Form' : 'Fill Out the Form';
+}
+
 function showCateringForm() {
   showPage('catering');
+  toggleCateringForm(true);
   document.querySelector('.catering-request').scrollIntoView();
 }
 
