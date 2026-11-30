@@ -2419,13 +2419,29 @@ function addMsg(text, who) {
   msgs.scrollTop = msgs.scrollHeight;
 }
 
+const CATERING_REPLY = "Yes, we offer several catering options from our catering menu. Catering orders must be placed at least 72 hours in advance and paid in full up front. To order, fill out our catering form:";
+
+function addBotReply(q) {
+  const reply = /cater/.test(q) ? CATERING_REPLY : getBotReply(q);
+  addMsg(reply, 'bot');
+  if (reply !== CATERING_REPLY) return;
+  const link = document.createElement('button');
+  link.type = 'button';
+  link.className = 'catering-form-link';
+  link.textContent = 'Fill out the catering form →';
+  link.onclick = () => { toggleChat(); showCateringForm(); };
+  const msgs = document.getElementById('chat-msgs');
+  msgs.lastElementChild.append(document.createElement('br'), link);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
 function sendChat() {
   const input = document.getElementById('chat-input');
   const text = input.value.trim();
   if (!text) return;
   addMsg(text, 'user');
   input.value = '';
-  setTimeout(() => addMsg(getBotReply(text.toLowerCase()), 'bot'), 350);
+  setTimeout(() => addBotReply(text.toLowerCase()), 350);
 }
 
 function getBotReply(q) {
@@ -2438,7 +2454,7 @@ function getBotReply(q) {
   if (/phone|call|number|contact/.test(q))
     return "You can reach us at (978) 854-5426. We are happy to answer questions about the menu, catering, and more!";
   if (/cater|party|event|birthday|corporate|private/.test(q))
-    return "Yes, we offer several catering options from our catering menu. Catering orders must be placed at least 72 hours in advance and paid in full up front. To order, fill out the form on our Catering page.";
+    return CATERING_REPLY;
   if (/delivery|deliver|order online|pickup|take.?out/.test(q))
     return "Yes, we deliver through third-party services including Toast/Uber, Uber Eats, DoorDash, and Grubhub. Pickup is also available.";
   if (/reservation|reserv|book|table/.test(q))
