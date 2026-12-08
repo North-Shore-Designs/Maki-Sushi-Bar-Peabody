@@ -187,6 +187,21 @@ body.menu-open .nav-logo .on-dark{display:none}body.menu-open .nav-logo .on-ligh
 .cater-band .photo img{width:100%;height:100%;object-fit:cover}
 
 /* ── Menu page ── */
+.thanks{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:calc(var(--nav-h) + 48px) 0 90px;background:var(--mist)}
+.thanks-inner{max-width:620px;margin:0 auto;text-align:center}
+.check{width:84px;height:84px;margin:0 auto 26px;border-radius:50%;background:#1f9d55;color:#fff;display:grid;place-items:center;box-shadow:0 14px 40px rgba(31,157,85,.3);animation:pop .6s var(--ease) both}
+.check svg{width:40px;height:40px;stroke-dasharray:30;stroke-dashoffset:30;animation:draw .5s .35s ease forwards}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.receipt{margin:30px 0 0;background:#fff;border-radius:22px;padding:8px 24px;text-align:left;box-shadow:0 10px 40px rgba(0,0,0,.06),0 0 0 1px var(--line)}
+.receipt div{display:flex;justify-content:space-between;gap:18px;padding:14px 0;border-bottom:1px solid var(--line)}
+.receipt div:last-child{border-bottom:0}
+.receipt dt{color:#6e6e73;flex:none}
+.receipt dd{margin:0;font-weight:500;text-align:right}
+.next{margin:26px 0 0;padding:0;list-style:none;text-align:left;display:grid;gap:12px}
+.next li{display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:18px;padding:16px 20px;box-shadow:0 0 0 1px var(--line)}
+.next b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:.85rem}
+.thanks-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:32px}
 .page-hero{padding:calc(var(--nav-h) + clamp(48px,8vw,96px)) 0 clamp(28px,4vw,40px)}
 .menu-tools{position:sticky;top:var(--nav-h);z-index:20;background:rgba(255,255,255,.94);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
 .menu-tools .wrap{display:flex;align-items:center;gap:14px;height:60px}
@@ -639,6 +654,29 @@ body.chat-open .chat{transform:none;opacity:1;visibility:visible}
   </div>
 </section>
 
+<!-- ═════════ THANK YOU ═════════ -->
+<section class="page" id="page-thanks">
+  <div class="thanks">
+    <div class="wrap thanks-inner">
+      <div class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <span class="eyebrow">Catering request sent</span>
+      <h1 class="h1" style="font-size:clamp(2.3rem,6vw,3.8rem)" id="thanks-title" tabindex="-1">Thank you!</h1>
+      <p class="lede" style="margin-top:14px">We got your request and will email you to confirm. <strong>Your order is not confirmed until you hear from us.</strong></p>
+      <dl class="receipt" id="thanks-receipt"></dl>
+      <ol class="next">
+        <li><b>1</b><span>We review your request and check the date.</span></li>
+        <li><b>2</b><span>We email you to confirm and send an invoice. Payment is due when you receive it.</span></li>
+        <li><b>3</b><span>Pick up your order at 43 Main Street, Peabody.</span></li>
+      </ol>
+      <p class="muted" style="margin-top:22px">Questions? Call <a class="link-arrow" style="display:inline" href="tel:9788545426">(978) 854-5426</a></p>
+      <div class="thanks-actions">
+        <a class="btn btn-red" href="#home">Back to Home</a>
+        <a class="btn btn-line" href="#menu">See the Menu</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ═════════ VISIT ═════════ -->
 <section class="page" id="page-visit">
   <div class="wrap page-hero">
@@ -871,7 +909,8 @@ function scrollToSection(id) {
 }
 
 // ═══ ROUTER ═══
-const PAGES = ['home','menu','catering','visit'];
+let lastCateringRequest = null;
+const PAGES = ['home','menu','catering','visit','thanks'];
 let currentPage = null;
 function route() {
   let [page, sub] = (location.hash.replace('#','') || 'home').split('/');
@@ -879,6 +918,7 @@ function route() {
   if (page === 'about') page = 'home';
   if (page === 'request') { page = 'catering'; sub = 'form'; }
   if (!PAGES.includes(page)) page = 'home';
+  if (page === 'thanks' && !lastCateringRequest) page = 'catering';
   closeSheet();
   const changed = page !== currentPage;
   if (changed) {
@@ -894,6 +934,7 @@ function route() {
     else setCat('lunch');
   }
   if (page === 'catering' && sub === 'form') requestAnimationFrame(() => showCateringForm());
+  if (page === 'thanks') renderThanks();
 }
 
 // ═══ NAV ═══
@@ -1001,6 +1042,20 @@ function showCateringForm() {
   setTimeout(() => document.getElementById('request').scrollIntoView({ behavior:'smooth', block:'start' }), 60);
 }
 
+function renderThanks() {
+  const r = lastCateringRequest;
+  document.getElementById('thanks-title').textContent = `Thank you, ${r.name}!`;
+  const dl = document.getElementById('thanks-receipt');
+  dl.replaceChildren(...['Trays', 'Pickup', "We'll reply to"].map(label => {
+    const row = document.createElement('div');
+    const dt = document.createElement('dt'); dt.textContent = label;
+    const dd = document.createElement('dd'); dd.textContent = r[label];
+    row.append(dt, dd);
+    return row;
+  }));
+  requestAnimationFrame(() => document.getElementById('thanks-title').focus({ preventScroll: true }));
+}
+
 // Some browsers block the JSON request's CORS preflight; a form post needs none, so retry that way.
 async function postCatering(payload) {
   const url = 'https://api.web3forms.com/submit';
@@ -1069,10 +1124,16 @@ async function submitCatering(e) {
     });
     const result = await response.json();
     if (!response.ok || result.success !== true) throw new Error('Catering request was not accepted');
+    lastCateringRequest = {
+      name: name.split(/\s+/)[0],
+      Trays: options.join(', '),
+      Pickup: pickup.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' at ' + pickup.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+      'We\'ll reply to': email
+    };
     form.reset();
     syncTrays();
-    status.classList.add('ok');
-    status.textContent = 'Thank you! Your request was sent. Your order is not confirmed until you hear from us.';
+    toggleCateringForm(false);
+    location.hash = 'thanks';
   } catch (_) {
     status.classList.add('err');
     status.textContent = 'Sorry, your request was not sent. Please call (978) 854-5426 or email MakiPeabody@gmail.com.';
