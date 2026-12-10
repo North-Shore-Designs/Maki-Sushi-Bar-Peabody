@@ -896,9 +896,16 @@ function scrollToSection(id) {
 }
 
 // ═══ ROUTER ═══
-// Kept in sessionStorage so the thank-you page survives a reload (iOS Safari reloads tabs after app switches).
+// After a catering request is sent the site loads a fresh page at ?sent=1#thanks, with the summary in the address,
+// so the confirmation shows on every phone and survives reloads. The reply email stays out of the address.
 let lastCateringRequest = null;
-try { lastCateringRequest = JSON.parse(sessionStorage.getItem('makiCateringRequest')); } catch (_) {}
+(() => {
+  const q = new URLSearchParams(location.search);
+  if (q.get('sent') !== '1') return;
+  let email = '';
+  try { email = sessionStorage.getItem('makiCateringEmail') || ''; } catch (_) {}
+  lastCateringRequest = { name: q.get('n') || '', Trays: q.get('t') || '', Pickup: q.get('p') || '', "We'll reply to": email };
+})();
 const PAGES = ['home','menu','catering','visit','thanks'];
 let currentPage = null;
 function route() {
@@ -966,7 +973,8 @@ function railMove(dir) {
 // ═══ CATERING ═══
 // Web3Forms access key: public by design, tied to the inbox that receives requests.
 const CATERING_FORM_KEY = 'a28e4a9d-85c2-4883-9958-16c04e773356';
-const CATERING_NOTICE_HOURS = 72;
+// The site still asks for 72 hours' notice, but John accepts requests from 24 hours out and tries to fit them in.
+const CATERING_NOTICE_HOURS = 24;
 
 function buildTrays() {
   const card = (t, i) => `<button type="button" class="tray reveal" data-i="${i}" aria-pressed="false">
@@ -1009,7 +1017,7 @@ function setCateringMinDate() {
 function cateringPickupError(pickup) {
   if (isNaN(pickup)) return 'Please enter a pickup date and time.';
   if (pickup - Date.now() < CATERING_NOTICE_HOURS * 3600000)
-    return 'Pickup must be at least 3 days (72 hours) from now.';
+    return 'Pickup must be at least 24 hours from now. For anything sooner, please call (978) 854-5426.';
   const [open, close] = HOURS[pickup.getDay()];
   const minutes = pickup.getHours() * 60 + pickup.getMinutes();
   if (minutes < open || minutes > close)
@@ -1033,9 +1041,11 @@ function showCateringForm() {
 
 function renderThanks() {
   const r = lastCateringRequest;
-  document.getElementById('thanks-title').textContent = `Thank you, ${r.name}!`;
+  document.getElementById('thanks-title').textContent = r.name ? `Thank you, ${r.name}!` : 'Thank you!';
   const dl = document.getElementById('thanks-receipt');
-  dl.replaceChildren(...['Trays', 'Pickup', "We'll reply to"].map(label => {
+  const rows = ['Trays', 'Pickup', "We'll reply to"].filter(label => r[label]);
+  dl.hidden = !rows.length;
+  dl.replaceChildren(...rows.map(label => {
     const row = document.createElement('div');
     const dt = document.createElement('dt'); dt.textContent = label;
     const dd = document.createElement('dd'); dd.textContent = r[label];
@@ -1114,17 +1124,15 @@ async function submitCatering(e) {
     });
     const result = await response.json();
     if (!response.ok || result.success !== true) throw new Error('Catering request was not accepted');
-    lastCateringRequest = {
-      name: name.split(/\s+/)[0],
-      Trays: options.join(', '),
-      Pickup: pickup.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' at ' + pickup.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
-      'We\'ll reply to': email
-    };
-    try { sessionStorage.setItem('makiCateringRequest', JSON.stringify(lastCateringRequest)); } catch (_) {}
-    form.reset();
-    syncTrays();
-    toggleCateringForm(false);
-    location.hash = 'thanks';
+    try { sessionStorage.setItem('makiCateringEmail', email); } catch (_) {}
+    const summary = new URLSearchParams({
+      sent: '1',
+      n: name.split(/\s+/)[0],
+      t: options.join(', '),
+      p: pickup.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' at ' + pickup.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+    });
+    location.assign(location.pathname + '?' + summary + '#thanks');
+    return;
   } catch (_) {
     status.classList.add('err');
     status.textContent = 'Sorry, your request was not sent. Please call (978) 854-5426 or email MakiPeabody@gmail.com.';
