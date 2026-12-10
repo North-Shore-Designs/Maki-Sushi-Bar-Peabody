@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "www.makisushibar.net" }], "destination": "https://www.makipeabody.com/:path*", "permanent": true },
+    { "source": "/:path*", "has": [{ "type": "host", "value": "makisushibar.net" }], "destination": "https://www.makipeabody.com/:path*", "permanent": true }
+  ]
+}
